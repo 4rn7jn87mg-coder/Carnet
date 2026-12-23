@@ -407,7 +407,36 @@ ul{padding-left:18px}li{margin:4px 0}
 .bars i{display:block;width:100%;background:var(--leaf);border-radius:6px 6px 2px 2px;min-height:3px}
 #chart{width:100%;height:220px;display:block}
 /* création */
-.ccat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 8px}
+.ccat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 8px}
+@media(max-width:600px){.ccat{grid-template-columns:repeat(2,1fr)}}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+@media(max-width:600px){.flist{grid-template-columns:repeat(2,1fr);gap:10px}}
+.fcard{background:var(--card);border:1px solid var(--ln);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;width:100%;padding:0;text-align:left;font:inherit;color:inherit}
+.fcard .fcv{aspect-ratio:3/4;background:color-mix(in srgb,var(--gold2) 8%,var(--card));display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--ln)}
+.fcard .fcv img{width:100%;height:100%;object-fit:cover;display:block}
+.fcard .fcv span{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--gold2);font-size:13px;font-weight:600;letter-spacing:.04em}
+.fcard>div:last-child{padding:9px 11px 11px;display:flex;flex-direction:column;gap:2px}
+.fcard b{font-family:"Cormorant Garamond",serif;font-size:18px;line-height:1.15;font-weight:600;overflow-wrap:anywhere}
+#rd{position:fixed;inset:0;z-index:40;background:#141312;color:#eee;display:none;flex-direction:column}
+#rd.on{display:flex}
+#rd .rdbar{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:#0c0b0a;border-bottom:1px solid #2a2724;flex:none}
+#rd .rdbar button svg{pointer-events:none}
+#rd #rdx{font-size:30px;line-height:1}
+#rd .rdbar button{background:none;border:0;color:#e6d3a3;font:inherit;font-size:16px;min-width:40px;min-height:40px;border-radius:10px;cursor:pointer;padding:0 8px}
+#rd .rdbar button:focus-visible,#rd input:focus-visible{outline:2px solid #d6b45e}
+#rd #rdname{flex:1;min-width:0;background:transparent;border:0;color:#eee;font:600 17px "Cormorant Garamond",serif;padding:6px 4px;text-overflow:ellipsis}
+#rd .rdpg{display:flex;align-items:center;gap:3px;font-size:14px;color:#bbb;white-space:nowrap}
+#rd #rdgo{width:3.2em;background:#1f1d1b;border:1px solid #3a3632;border-radius:8px;color:#eee;font-size:16px;text-align:center;padding:4px 2px}
+#rd .rdsc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 0 calc(env(safe-area-inset-bottom) + 24px)}
+#rd .rpg{margin:0 auto 10px;background:#fff;position:relative;box-shadow:0 2px 10px #0008}
+#rd .rpg canvas{width:100%;height:100%;display:block;position:relative;z-index:1}
+#rd .rpg i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#999;font-style:normal;font-size:13px}
+#rd .rdmsg{text-align:center;color:#bbb;padding:40px 20px}
+#rd .rdtxt{max-width:680px;margin:0 auto;padding:8px 20px;white-space:pre-wrap;font:19px/1.6 "Cormorant Garamond",serif;color:#eee}
+#rd .rdmed{display:block;max-width:100%;max-height:calc(100dvh - 120px);margin:0 auto}
+#rd .rdconf{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 12px;background:#2a1715;font-size:14px}
+#rd .rdconf button{min-height:36px}
+
 .ccat button{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font:inherit;color:var(--ink);text-align:center}
 .ccat button b{font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:600}
 .ccat button span{font-size:12.5px;color:var(--mut);line-height:1.3}
@@ -1094,7 +1123,7 @@ const liveUpdate=k=>{if(k==='poids'){drawChart();const rows=(S[yd('poids',suY)]|
   if(k==='cal'&&!editing())render(false)};
 
 /* ---------- création ---------- */
-const CC=[['manuel','Manuel','Posca et arts appliqués'],['numerique','Numérique','Images et patchs'],['musique','Musique','Mes sons, solo ou avec les potes']];
+const CC=[['manuel','Manuel','Posca et arts appliqués'],['numerique','Numérique','Images et patchs'],['musique','Musique','Mes sons, solo ou avec les potes'],['fichiers','Fichiers','Livres, PDF et documents']];
 const catOf=c=>c.cat||'manuel';
 const SUBS={manuel:[['posca','Posca'],['arts','Arts appliqués']],numerique:[['image','Image'],['patch','Patch']]};
 const subOf=(c,cat)=>{const S_=SUBS[cat]||[];return S_.some(x=>x[0]===c.sub)?c.sub:'tri'};
@@ -1107,13 +1136,14 @@ const cover=(c,big)=>srcOf(c)?`<img src="${esc(srcOf(c))}" alt="${esc(c.title||'
 const safeLink=u=>/^https:\/\//i.test(u||'')?u:'';
 const fdate=s=>s?new Date(s+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
 const ICM='<svg viewBox="0 0 24 24" width="26" height="26" style="stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round">';
-const CIC={manuel:ICM+'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>',numerique:ICM+'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',musique:ICM+'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>'};
+const CIC={manuel:ICM+'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>',numerique:ICM+'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',musique:ICM+'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',fichiers:ICM+'<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>'};
 V.creation=()=>{const open=CC.some(c=>c[0]===UI.ccat),cat=open?UI.ccat:'manuel';const LA=creas(cat);const music=cat==='musique';const C=CC.find(c=>c[0]===cat);
   const SB=SUBS[cat]||[],nTri=LA.filter(c=>subOf(c,cat)==='tri').length;let cs=curSub(cat);if(cs==='tri'&&!nTri)cs=(SB[0]||[''])[0];const L=SB.length?LA.filter(c=>subOf(c,cat)===cs):LA;
   const subTabs=SB.length?`<div class="csub" role="tablist">${SB.map(([k,n])=>{const nb=LA.filter(c=>subOf(c,cat)===k).length;return `<button role="tab" class="${cs===k?'on':''}" aria-selected="${cs===k}" data-csub="${cat}|${k}">${n}${nb?` <span>${nb}</span>`:''}</button>`}).join('')}${nTri?`<button role="tab" class="${cs==='tri'?'on':''}" aria-selected="${cs==='tri'}" data-csub="${cat}|tri">À trier <span>${nTri}</span></button>`:''}</div>`:'';
   const tags=music?[]:[...new Set(L.map(c=>(c.tech||'').trim()).filter(Boolean))];const f=tags.includes(UI.crea)?UI.crea:'';const shown=f?L.filter(c=>(c.tech||'').trim()===f):L;
   const acc=music?'audio/*,.m4a,.mp3,.wav,.aac,.aif,.aiff,.caf,.ogg,.flac':'image/*';
-  const tiles=`<div class="ccat">${CC.map(([k,n,s])=>{const nb=creas(k).length;return `<button class="${k===cat&&open?'on':''}" data-ui="ccat|${k}" aria-pressed="${k===cat&&open}">${CIC[k]}<b>${n}</b><span>${nb?`${nb} ${k==='musique'?'son':'création'}${nb>1?'s':''}`:s}</span></button>`}).join('')}</div>`;
+  const tiles=`<div class="ccat">${CC.map(([k,n,s])=>{const nb=k==='fichiers'?fics().length:creas(k).length;return `<button class="${k===cat&&open?'on':''}" data-ui="ccat|${k}" aria-pressed="${k===cat&&open}">${CIC[k]}<b>${n}</b><span>${nb?`${nb} ${k==='musique'?'son':k==='fichiers'?'fichier':'création'}${nb>1?'s':''}`:s}</span></button>`}).join('')}</div>`;
+  if(open&&cat==='fichiers')return ficView(tiles);
   if(!open)return `<div class="dtop"><div><h1>Création</h1><p class="mut" style="margin:0">L’univers SolitaryWolf.</p></div></div>${tiles}<p class="small mut" style="text-align:center;margin:6px 0 0">Touche une case pour l’ouvrir ; glisse vers la droite pour revenir aux cases.</p>`;
   const add=music&&UI.ws==='atelier'?'':music?`<button class="btn f" id="clink">+ Nouveau son</button>`:`<label class="btn f" style="cursor:pointer">+ Ajouter des photos<input type="file" id="cfile" accept="${acc}" multiple hidden></label>`;
   const body=!L.length&&SB.length&&LA.length?`<p class="mut" style="text-align:center;margin:18px 0">Rien dans « ${esc((SB.find(x=>x[0]===cs)||['',''])[1])} » pour l’instant. Ajoute des photos ici, ou classe une création depuis sa fiche.</p>`:!L.length?`<${music?'button id="clink2"':'label'} class="drop-zone" style="display:block;cursor:pointer;width:100%;font:inherit;color:inherit">${music?'':`<input type="file" id="cfile2" accept="${acc}" multiple hidden>`}${CIC[cat].replace('width="26" height="26"','width="42" height="42" class="gold"')}<p class="serif" style="font-size:24px;margin:8px 0 2px">${music?'Ta playlist commence ici':'Ta galerie commence ici'}</p><p class="small">${music?'Touche ici pour créer ton premier son : un titre, avec qui tu l’as fait, la date et tes paroles, collées ou importées depuis tes notes.':cat==='numerique'?'Ajoute tes créations numériques : illustrations, montages, visuels… Chaque image s’affiche en vignette, avec un nom et quelques mots.':'Ajoute les photos de tes dessins, peintures, sculptures… Chaque photo s’affiche en vignette ; tu peux lui donner un nom et écrire quelques mots.'}</p></${music?'button':'label'}>`
@@ -1127,6 +1157,84 @@ ${tags.length?`<div class="pills" style="margin-bottom:14px"><button class="chip
 ${music?`<div class="pills" style="justify-content:center;margin:0 0 12px"><button class="chip ${UI.ws!=='atelier'?'on':''}" data-ui="ws|sons">Mes sons</button><button class="chip ${UI.ws==='atelier'?'on':''}" data-ui="ws|atelier">Atelier d’écriture</button></div>`:''}
 ${music&&UI.ws==='atelier'?atelierView():body}
 ${assets?'':`<p class="note">${music?'Ici, les fichiers audio ne peuvent pas être envoyés en ligne : ajoute plutôt un lien vers ton son.':'Ici, les photos ne peuvent pas être envoyées en ligne : elles sont gardées en version réduite.'}</p>`}`};
+const fics=()=>Object.keys(S).filter(k=>k.startsWith('fic-')&&S[k]&&S[k].asset).map(k=>({k,...S[k]})).sort((a,b)=>(b.at||0)-(a.at||0));
+const fkind=c=>/pdf/i.test(c.mime||'')||/^pdf$/i.test(c.ext||'')?'pdf':/^image\//.test(c.mime||'')?'image':/^video\//.test(c.mime||'')?'video':/^text\/|json/.test(c.mime||'')||/^(txt|md|csv|json)$/i.test(c.ext||'')?'texte':'autre';
+const fsize=n=>n>=1048576?(n/1048576).toFixed(n>=10485760?0:1).replace('.',',')+' Mo':Math.max(1,Math.round(n/1024))+' Ko';
+const ficView=tiles=>{const L=fics();
+  const add=`<label class="btn f" style="cursor:pointer">+ Ajouter des fichiers<input type="file" id="ffile" multiple hidden></label>`;
+  const body=!L.length?`<label class="drop-zone" style="display:block;cursor:pointer;width:100%;font:inherit;color:inherit"><input type="file" id="ffile2" multiple hidden>${CIC.fichiers.replace('width="26" height="26"','width="42" height="42" class="gold"')}<p class="serif" style="font-size:24px;margin:8px 0 2px">Ta bibliothèque commence ici</p><p class="small">Ton livre en PDF, le carnet imprimé, tes documents : touche ici pour les choisir dans Fichiers.</p></label>`
+   :`<div class="flist">${L.map(c=>{const kd=fkind(c);return `<button class="fcard" data-fic="${c.k}"><div class="fcv">${c.cover?`<img src="${esc(c.cover)}" alt="" loading="lazy">`:kd==='image'?`<img src="${esc(__bu(c.asset))}" alt="" loading="lazy">`:`<span>${CIC.fichiers.replace('width="26" height="26"','width="40" height="40"')}${esc((c.ext||kd).toUpperCase())}</span>`}</div><div><b>${esc(c.name||'Sans titre')}</b><span class="small">${esc([kd==='pdf'&&c.pages?c.pages+' page'+(c.pages>1?'s':''):(c.ext||'').toUpperCase(),c.size?fsize(c.size):'',kd==='pdf'&&c.page>1?'page '+c.page:''].filter(Boolean).join(' · '))}</span></div></button>`}).join('')}</div>`;
+  return `<div class="dtop"><div><h1>Création</h1><p class="mut" style="margin:0">L’univers SolitaryWolf.</p></div></div>${tiles}
+<div class="dtop" style="flex-wrap:wrap;align-items:end;margin-top:6px"><div><h2 style="margin:0">Fichiers</h2><p class="small" style="margin:2px 0 0">Livres, PDF et documents</p></div><div>${add}</div></div>
+<div id="fprog" class="small" style="min-height:22px;margin:8px 0"></div>${body}
+${L.length?'<p class="small mut" style="text-align:center;margin:12px 0 0">Touche un fichier pour le lire. Un PDF reprend à la page où tu t’es arrêté.</p>':''}`};
+const PDFJS=[''];
+let pdfP=null;
+const loadJ1=src=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();ko(new Error('Le lecteur PDF n’a pas pu se charger. Vérifie ta connexion.'))};document.head.appendChild(e)});
+const loadJs=async f=>{let er;for(const b of PDFJS){try{return await loadJ1(b+f)}catch(e){er=e}}throw er};
+const pdfLib=()=>pdfP||(pdfP=(async()=>{if(!window.pdfjsWorker)await loadJs('pdf.worker.min.js');if(!window.pdfjsLib)await loadJs('pdf.min.js');return window.pdfjsLib})().catch(e=>{pdfP=null;throw e}));
+const openPdf=async data=>(await pdfLib()).getDocument({data,isEvalSupported:false,disableAutoFetch:true}).promise;
+const pdfCover=async(buf)=>{const d=await openPdf(buf);try{const p=await d.getPage(1),v=p.getViewport({scale:1}),sc=360/v.width,vp=p.getViewport({scale:sc});const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await p.render({canvasContext:cx,viewport:vp}).promise;return {pages:d.numPages,cover:cv.toDataURL('image/jpeg',.72)}}finally{d.destroy()}};
+const addFics=async files=>{const pr=$('#fprog');let i=0,ok=0;
+  if(!assets){if(pr)pr.textContent='Ici, les fichiers ne peuvent pas être envoyés en ligne : passe par l’app Claude.';return}
+  for(const f of files){i++;const nm=f.name.replace(/\.[^.]+$/,''),ext=(f.name.match(/\.([^.]+)$/)||['',''])[1].toLowerCase();
+    if(pr)pr.textContent=`Envoi de « ${nm} » (${i} sur ${files.length}, ${fsize(f.size)})…`;
+    try{if(!window.__standalone&&f.size>32*1048576)throw {code:'big',message:`« ${nm} » fait ${fsize(f.size)} : ici la limite est de 32 Mo par fichier. Dans l’app indépendante, il n’y a pas de limite.`};
+      const mime=f.type||(ext==='pdf'?'application/pdf':ext==='md'?'text/markdown':ext==='txt'?'text/plain':'');
+      const up=await assets.upload(mime&&mime!==f.type?new File([f],f.name,{type:mime}):f);const id='fic-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      S[id]={name:nm,ext,mime:mime||up.contentType||up.mime||'',size:f.size,asset:up.id,at:Date.now(),page:1};
+      if(fkind(S[id])==='pdf'){if(pr)pr.textContent=`Préparation de la couverture de « ${nm} »…`;try{Object.assign(S[id],await pdfCover(await f.arrayBuffer()))}catch(e){}}
+      touch(id);ok++;render(false)}
+    catch(e){const m=e&&e.message?e.message:'';const p_=$('#fprog');const msg=e&&e.code==='unsupported_type'?`« ${nm} » : ce format n’est pas accepté ici (${m||'format refusé'}). Exporte-le en PDF, puis ajoute le PDF.`:m||`« ${nm} » n’a pas pu être ajouté.`;if(p_)p_.textContent=msg;toast(msg);return}}
+  const p2=$('#fprog');if(p2&&ok)p2.textContent=`${ok} fichier${ok>1?'s':''} ajouté${ok>1?'s':''}.`};
+app.addEventListener('change',e=>{if(e.target.id==='ffile'||e.target.id==='ffile2'){const f=[...e.target.files];e.target.value='';if(f.length)addFics(f)}});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-fic]');if(b)openRd(b.dataset.fic)});
+const rd=document.createElement('div');rd.id='rd';rd.setAttribute('role','dialog');rd.setAttribute('aria-modal','true');rd.setAttribute('aria-label','Lecture');document.body.appendChild(rd);
+const R={k:'',doc:null,io:null,zoom:1,n:0,cur:1,live:new Map(),t:0,gen:0};
+const ZOOMS=[1,1.5,2,3];
+const rdW=()=>{const sc=$('#rdsc');return Math.round(Math.min((sc?sc.clientWidth:innerWidth)-16,860)*R.zoom)};
+const unrender=el=>{const t=R.live.get(el);if(t){try{t.cancel()}catch(e){}R.live.delete(el)}const cv=el.querySelector('canvas');if(cv){cv.width=cv.height=0;cv.remove()}el.dataset.r=''};
+const drawPage=async el=>{if(el.dataset.r||!R.doc)return;el.dataset.r='1';const g=R.gen,i=+el.dataset.p;
+  try{const p=await R.doc.getPage(i);if(g!==R.gen||!el.dataset.r)return;const v=p.getViewport({scale:1});el.style.aspectRatio=v.width+' / '+v.height;
+    const w=el.clientWidth,dpr=Math.min(window.devicePixelRatio||1,3),sc0=w*dpr/v.width,sc=Math.min(sc0,Math.sqrt(9e6/(v.width*v.height)));const vp=p.getViewport({scale:sc});
+    const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const task=p.render({canvasContext:cv.getContext('2d'),viewport:vp});R.live.set(el,task);
+    await task.promise;R.live.delete(el);if(g!==R.gen||!el.dataset.r){cv.width=cv.height=0;return}const old=el.querySelector('canvas');if(old){old.width=old.height=0;old.remove()}el.appendChild(cv)}
+  catch(e){if(e&&e.name==='RenderingCancelledException')return;el.dataset.r=''}};
+const rdPages=(keep)=>{const sc=$('#rdsc');if(!sc||!R.doc)return;R.gen++;if(R.io)R.io.disconnect();R.live.forEach(t=>{try{t.cancel()}catch(e){}});R.live.clear();
+  const w=rdW(),ar=R.ar||0.707;sc.innerHTML=Array.from({length:R.n},(_,i)=>`<div class="rpg" data-p="${i+1}" style="width:${w}px;aspect-ratio:${ar}"><i>${i+1}</i></div>`).join('');
+  R.io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)drawPage(x.target);else unrender(x.target)}),{root:sc,rootMargin:'120% 60% 120% 60%'});
+  sc.querySelectorAll('.rpg').forEach(el=>R.io.observe(el));const t=sc.querySelector(`.rpg[data-p="${keep||1}"]`);if(t)sc.scrollTop=t.offsetTop-12};
+const rdTrack=()=>{const sc=$('#rdsc');if(!sc||!R.doc)return;const mid=sc.scrollTop+sc.clientHeight*0.35;let p=1;for(const el of sc.children){if(el.offsetTop<=mid)p=+el.dataset.p;else break}
+  if(p!==R.cur){R.cur=p;const g=$('#rdgo');if(g&&document.activeElement!==g)g.value=p;const c=S[R.k];if(c&&c.page!==p){c.page=p;clearTimeout(R.t);R.t=setTimeout(()=>touch(R.k),900)}}};
+const rdBar=(c,pdf)=>`<div class="rdbar"><button id="rdx" aria-label="Fermer">‹</button><input id="rdname" data-d="${R.k}" data-f="name" value="${esc(c.name||'')}" aria-label="Nom du fichier" placeholder="Sans titre">${pdf?`<span class="rdpg"><input id="rdgo" type="number" inputmode="numeric" min="1" value="${c.page||1}" aria-label="Page"><span id="rdn">/ …</span></span><button id="rdzo" aria-label="Dézoomer">−</button><button id="rdzi" aria-label="Zoomer">+</button>`:''}<button id="rddl" aria-label="Ouvrir ailleurs ou partager" title="Ouvrir ailleurs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button id="rddel" aria-label="Supprimer ce fichier" title="Supprimer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div><div id="rdcf"></div>`;
+const openRd=async k=>{const c=S[k];if(!c)return;R.k=k;R.zoom=1;R.doc=null;R.n=0;R.cur=c.page||1;const kd=fkind(c),url=__bu(c.asset);
+  rd.innerHTML=rdBar(c,kd==='pdf')+`<div class="rdsc" id="rdsc"><p class="rdmsg">Ouverture…</p></div>`;rd.classList.add('on');document.body.style.overflow='hidden';const sc=$('#rdsc');
+  try{if(kd==='pdf'){const buf=await (await fetch(url)).arrayBuffer();const d=await openPdf(buf);if(R.k!==k||!rd.classList.contains('on')){d.destroy();return}R.doc=d;R.n=d.numPages;
+      const v=(await d.getPage(Math.min(R.cur,R.n))).getViewport({scale:1});R.ar=v.width/v.height;$('#rdn').textContent='/ '+R.n;$('#rdgo').max=R.n;
+      if(c.pages!==R.n){c.pages=R.n;touch(k)}rdPages(Math.min(R.cur,R.n));sc.onscroll=()=>{if(!R.raf)R.raf=requestAnimationFrame(()=>{R.raf=0;rdTrack()})}}
+    else if(kd==='image')sc.innerHTML=`<img class="rdmed" src="${esc(url)}" alt="${esc(c.name||'')}">`;
+    else if(kd==='video')sc.innerHTML=`<video class="rdmed" src="${esc(url)}" controls playsinline></video>`;
+    else if(kd==='texte'){const t=await (await fetch(url)).text();sc.innerHTML=`<div class="rdtxt"></div>`;sc.firstChild.textContent=t}
+    else sc.innerHTML=`<p class="rdmsg">Ce format ne s’affiche pas dans le carnet.<br>Touche le bouton de partage en haut pour l’ouvrir avec une autre app.</p>`}
+  catch(e){sc.innerHTML=`<p class="rdmsg">${esc(e&&e.message&&!/fetch|network/i.test(e.message)?e.message:'Ce fichier n’a pas pu s’ouvrir.')}</p>`}};
+const closeRd=()=>{R.gen++;if(R.io)R.io.disconnect();R.live.forEach(t=>{try{t.cancel()}catch(e){}});R.live.clear();rd.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});
+  if(R.doc){R.doc.destroy();R.doc=null}if(R.t){clearTimeout(R.t);R.t=0;if(S[R.k])touch(R.k)}rd.classList.remove('on');rd.innerHTML='';document.body.style.overflow='';R.k='';render(false)};
+rd.addEventListener('click',async e=>{const id=e.target.id;
+  if(id==='rdx')return closeRd();
+  if(id==='rdzi'||id==='rdzo'){const i=ZOOMS.indexOf(R.zoom),j=Math.max(0,Math.min(ZOOMS.length-1,i+(id==='rdzi'?1:-1)));if(j!==i){R.zoom=ZOOMS[j];rdPages(R.cur)}return}
+  if(id==='rddel'){$('#rdcf').innerHTML=`<div class="rdconf"><span>Supprimer ce fichier du carnet ?</span><button class="btn s" id="rdno">Garder</button><button class="btn f s" id="rdyes">Supprimer</button></div>`;return}
+  if(id==='rdno'){$('#rdcf').innerHTML='';return}
+  if(id==='rdyes'){const c=S[R.k];if(c&&c.asset&&assets)assets.delete(c.asset).catch(()=>{});const k=R.k;closeRd();remove(k);render(false);toast('Fichier supprimé');return}
+  if(id==='rddl'){const c=S[R.k];if(!c)return;const dl=window.claude&&claude.use?await claude.use('downloads').catch(()=>null):null;
+    try{const b=await (await fetch(__bu(c.asset))).blob();const fn=(c.name||'fichier').replace(/[\\/:*?"<>|]+/g,'')+(c.ext?'.'+c.ext:'');
+      if(dl){await dl.save({filename:fn,data:b});return}const f=new File([b],fn,{type:b.type||c.mime||''});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}toast('Ici, le fichier ne peut pas être ouvert ailleurs.')}
+    catch(err){if(err&&(err.name==='AbortError'||err.code==='declined'))return;toast('Ici, le fichier ne peut pas être ouvert ailleurs.')}}});
+rd.addEventListener('change',e=>{if(e.target.id!=='rdgo')return;const n=Math.max(1,Math.min(R.n,parseInt(e.target.value)||1));e.target.value=n;const t=$('#rdsc').querySelector(`.rpg[data-p="${n}"]`);if(t)$('#rdsc').scrollTop=t.offsetTop-12});
+rd.addEventListener('keydown',e=>{if(e.key==='Escape')closeRd();if(e.target.id==='rdgo'&&e.key==='Enter')e.target.blur()});
+rd.addEventListener('input',e=>{const t=e.target;if(t.id!=='rdname')return;const c=S[R.k];if(!c)return;c.name=t.value;touch(R.k)});
+{let sx=0,sy=0,st=0;rd.addEventListener('touchstart',e=>{const t=e.touches[0];sx=e.touches.length===1&&t.clientX<40&&R.zoom===1?t.clientX:-1;sy=t.clientY;st=Date.now()},{passive:true});
+ rd.addEventListener('touchend',e=>{if(sx<0)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(dx>70&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-st<800)closeRd()},{passive:true})}
+addEventListener('resize',()=>{if(R.doc&&rd.classList.contains('on')){clearTimeout(R.rz);R.rz=setTimeout(()=>rdPages(R.cur),250)}});
 const shrink=(file,max)=>new Promise((res,rej)=>{const url=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res({b,w:c.width,h:c.height,c}):rej(new Error('image')),'image/jpeg',.86)};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('image'))};im.src=url});
 const newId=()=>'crea-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const addFiles=async files=>{const pr=$('#cprog');let i=0,last='',ok=0;const [y,m,d]=today();const cat=CC.some(c=>c[0]===UI.ccat)?UI.ccat:'manuel';
@@ -1149,7 +1257,7 @@ const openLb=k=>{if(k!==lbK)lbEdit=false;lbK=k;const c=S[k];if(!c){lb.classList.
 ${mus&&!lbEdit&&(c.title||c.asset||c.link||c.note)?lbRead(c,k,i,L.length):`<div class="side"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">${mus?'SON':'CRÉATION'} ${i+1} / ${L.length}</span><span style="display:flex;gap:2px">${mus&&lbEdit?`<button class="del lbgear on" id="lbview" aria-label="Revenir à l’écoute" title="Revenir à l’écoute">${GEAR}</button>`:''}<button class="del" id="lbx" aria-label="Fermer">×</button></span></div>
 <label class="small">${mus?'Titre':'Nom'}<input type="text" data-d="${k}" data-f="title" value="${esc(c.title||'')}" placeholder="Donne-lui un nom" class="serif" style="font-size:24px"></label>
 ${mus?`<div class="imp" style="margin-top:12px"><label class="btn s" style="cursor:pointer">${c.img?'Changer l’image':'+ Image'}<input type="file" id="lbimg" accept="image/*" hidden></label><label class="btn s" style="cursor:pointer">${c.asset?'Changer le son':'+ Fichier du son'}<input type="file" id="lbsnd" accept="video/mp4,.mp4,audio/*,.m4a,.mp3,.wav" hidden></label>${c.img?`<button class="btn s" id="lbshare">Partager l’image</button>`:''}</div><div id="lbmst" class="small" style="margin-top:6px"></div>`:''}${mus?`<label class="small" style="display:block;margin-top:10px">Avec<input type="text" data-d="${k}" data-f="feat" value="${esc(c.feat||'')}" placeholder="Vide si solo, sinon le nom des potes"></label><label class="small" style="display:block;margin-top:10px">Lien (facultatif)<input type="text" inputmode="url" autocapitalize="off" data-d="${k}" data-f="link" value="${esc(c.link||'')}" placeholder="https://soundcloud.com/…"></label>`:`${SUBS[cat]?`<label class="small" style="display:block;margin-top:10px">Classement<select data-d="${k}" data-f="sub">${subOf(c,cat)==='tri'?'<option value="" selected>À trier</option>':''}${SUBS[cat].map(([v,n])=>`<option value="${v}" ${c.sub===v?'selected':''}>${n}</option>`).join('')}</select></label>`:''}<label class="small" style="display:block;margin-top:10px">Technique<input type="text" list="techs" data-d="${k}" data-f="tech" value="${esc(c.tech||'')}" placeholder="${cat==='numerique'?'illustration, montage, 3D…':'dessin, aquarelle, sculpture…'}"></label><datalist id="techs">${(cat==='numerique'?['Illustration','Peinture numérique','Montage photo','Graphisme','3D','Pixel art','Animation','Photographie']:['Dessin','Peinture','Aquarelle','Encre','Sculpture','Photographie','Gravure','Bois','Céramique','Calligraphie']).map(t=>`<option value="${t}">`).join('')}</datalist>`}
-${mus?'':`<label class="small" style="display:block;margin-top:10px">Ranger dans<select data-d="${k}" data-f="cat" id="lbcat">${CC.filter(x=>(x[0]==='musique')===mus).map(([v,n])=>`<option value="${v}" ${v===cat?'selected':''}>${n}</option>`).join('')}</select></label>`}
+${mus?'':`<label class="small" style="display:block;margin-top:10px">Ranger dans<select data-d="${k}" data-f="cat" id="lbcat">${CC.filter(x=>x[0]!=='fichiers'&&(x[0]==='musique')===mus).map(([v,n])=>`<option value="${v}" ${v===cat?'selected':''}>${n}</option>`).join('')}</select></label>`}
 <label class="small" style="display:block;margin-top:10px">Date<input type="date" data-d="${k}" data-f="date" value="${esc(c.date||'')}"></label>
 <label class="small" style="display:block;margin-top:10px">${mus?'Paroles et notes':'Quelques mots'}<textarea class="box" ${mus?'style="min-height:240px" id="lbnote"':''} data-d="${k}" data-f="note" placeholder="${mus?'Les paroles, l’histoire du son, la prod…':'L’idée, les matériaux, ce que ça m’évoque…'}">${esc(c.note||'')}</textarea></label>${mus?`<div class="imp"><label class="btn s" style="cursor:pointer">Importer une note<input type="file" id="lbimp" accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf" multiple hidden></label><span class="small">Texte ou PDF depuis Fichiers. Ou dans Notes : sélectionne le texte, Copier, puis colle-le ici.</span></div><div id="lbimpst" class="small"></div>${(c.docs||[]).map((x,j)=>`<div class="doc"><a href="${__bu(x.id)}" target="_blank" rel="noopener">📄 ${esc(x.name||'Document')}</a><button class="del" data-ddel="${j}" aria-label="Retirer ${esc(x.name||'ce document')}">×</button></div>`).join('')}`:''}
 <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn f" id="lbok">Terminé</button><button class="btn s" id="lbdel">Supprimer ${mus?'ce son':'cette création'}</button></p><div id="lbconf"></div></div>`}`;
