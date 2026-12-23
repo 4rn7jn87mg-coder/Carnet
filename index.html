@@ -321,6 +321,8 @@ ul{padding-left:18px}li{margin:4px 0}
 .bot .bout{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.bot .bcap{fill:var(--ink)}.bot .bwat{fill:#6f97b5;transition:y .4s,height .4s}.bot .bwav{fill:none;stroke:#9fbdd3;stroke-width:2}.bot .bmk{stroke:var(--mut);stroke-width:1.2;opacity:.6}
 .binfo{display:flex;flex-direction:column;gap:4px;min-width:0}.bnum{font-family:"Cormorant Garamond",serif;font-size:34px;font-weight:600;line-height:1}.bnum small{font-size:17px;font-weight:500;color:var(--mut)}
 .bbtns{display:flex;gap:8px;margin-top:6px}.bbtns .btn{min-width:44px}.bbtns .btn:disabled{opacity:.35}
+.tabsub button{font:inherit;background:none;border:1px solid var(--ln);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}.tabsub button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hubc{margin-top:14px}.hubc>section{margin-top:0}
 /* accueil */
 #flora{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
 #flora path{fill:none;stroke-linecap:round}
@@ -1191,7 +1193,7 @@ app.addEventListener('click',async e=>{if(e.target.id!=='bkSave')return;const d=
   const prv=doc('prefs').lastSave;doc('prefs').lastSave=Date.now();
   const json=JSON.stringify({app:'carnet-solitarywolf',version:1,date:d.toISOString(),docs:Object.fromEntries(Object.entries(S).filter(([k,v])=>v!=null))});
   const dl=window.claude&&claude.use?await claude.use('downloads').catch(()=>null):null;
-  if(!dl){doc('prefs').lastSave=prv;if(m)m.textContent='La sauvegarde n’est pas disponible dans cette vue. ';return}
+  if(!dl){doc('prefs').lastSave=prv;if(m)m.textContent='La sauvegarde n’est pas disponible dans cette vue.';return}
   try{await dl.save({filename:name,data:json});touch('prefs');toast('Carnet sauvegardé');render(false)}
   catch(err){doc('prefs').lastSave=prv;const c=err&&err.code;if(c==='declined')return;if(m)m.textContent=c==='rate_limited'?'Une demande est déjà ouverte, réessaie dans un instant.':c==='host_unavailable'?'Cette app ne peut pas enregistrer de fichier : ouvre le carnet dans un navigateur pour sauvegarder.':'La sauvegarde n’a pas pu se faire'+(err&&err.message?' : '+err.message:'.')}});
 const blobUrl=id=>window.__bu(id);
@@ -1317,7 +1319,8 @@ ${ta.length?`<div class="lbl" style="margin-top:12px">PENDANT QUOI</div>${bars(t
 ${list.slice(0,60).map(r=>`<details class="sent"><summary><span class="snb">${esc(syLab(r))}</span><span class="small">${esc(new Date(r.d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}))} · ${esc(r.t||'')}${r.act?` · ${esc(r.act)}`:''}</span><span class="small sem">${esc((r.em||[]).join(', '))}</span></summary>
 ${r.v&&!syKey(r)?'':''}${r.ctx?`<p><b>Où :</b> ${esc(r.ctx)}</p>`:''}${r.pens?`<p><b>Pensée :</b> ${esc(r.pens)}</p>`:''}${r.q?`<p><b>Question :</b> ${esc(r.q)}</p>`:''}${r.sens?`<p><b>Ressenti :</b> ${esc(r.sens)}</p>`:''}<p class="small">Énergie ${esc(r.en||'')} / 5</p><button class="btn s" data-sydel="${esc(r.id)}">Supprimer</button></details>`).join('')}`:`<p class="small">Rien pour l’instant.</p>`}</section>`;
   return `<div class="dtop"><div><h1>Synchronicités</h1><p class="mut" style="margin:0">Les signes du quotidien, et ce qu’ils disent de toi.</p></div></div>${symTabs()}
-<div class="grid g2" style="align-items:start;margin-top:12px">${form}<div>${ana}</div></div>${syResume(R)}${journal}
+<div style="margin-top:12px">${form}</div>${subnav([['y-ana','Ce qui revient'],['y-res','Mon résumé'],['y-jour','Mon journal']])}
+<section id="y-ana">${ana}</section><section id="y-res">${syResume(R)}</section><section id="y-jour">${journal}</section>
 <p class="note">Les « pistes traditionnelles » viennent de la symbolique populaire des nombres répétés : ce sont des points de départ pour réfléchir, pas des vérités. Ton propre ressenti reste la meilleure clé.</p>`};
 app.addEventListener('input',e=>{const t=e.target.closest('[data-sd]');if(!t)return;const D=syDraft();D[t.dataset.sd]=t.dataset.sd==='en'?+t.value:t.value;
   if(t.dataset.sd==='en'){const b=$('#syen');if(b)b.textContent=t.value}
@@ -1396,7 +1399,8 @@ ${te.length?`<div class="lbl" style="margin-top:14px">ÉMOTIONS DANS TES RÊVES<
 ${links.length?`<div class="sins" style="margin-top:12px">${links.map(([s,n])=>`<p>Le symbole <b>${esc(s)}</b> apparaît aussi dans ${n} synchronicité${n>1?'s':''}.</p>`).join('')}</div>`:''}</div>`}
   const list=`<section class="card" style="margin-top:14px"><div class="lbl">MES RÊVES</div>${R.length?R.slice(0,60).map(r=>`<details class="sent"><summary><span class="snb" style="font-size:20px">${esc(r.ti||'Sans titre')}</span><span class="small">${esc(fdt(new Date(r.d+'T12:00').getTime(),{weekday:'short',day:'numeric',month:'short'}))}${r.luc?' · lucide':''}${r.rec?' · récurrent':''}</span><span class="small sem">${esc((r.sy||[]).join(', '))}</span></summary><p style="white-space:pre-line">${esc(r.txt||'')}</p>${(r.em||[]).length?`<p class="small"><b>Émotions :</b> ${esc(r.em.join(', '))}</p>`:''}${r.sens?`<p class="small"><b>Ce que ça m’évoque :</b> ${esc(r.sens)}</p>`:''}<button class="btn s" data-rddel="${esc(r.id)}">Supprimer</button></details>`).join(''):`<p class="small">Aucun rêve pour l’instant.</p>`}</section>`;
   return `<div class="dtop"><div><h1>Synchronicités</h1><p class="mut" style="margin:0">Les messages de la nuit, et ce qu’ils disent de toi.</p></div></div>${symTabs()}
-<div class="grid g2" style="align-items:start;margin-top:12px">${form}<div>${ana}</div></div>${list}
+<div style="margin-top:12px">${form}</div>${subnav([['r-ana','Ce qui revient'],['r-list','Mes rêves']])}
+<section id="r-ana">${ana}</section><section id="r-list">${list}</section>
 <p class="note">Les rêves se notent mieux dans les 5 minutes du réveil : garde le carnet à portée de main et commence par un mot, un symbole, une émotion.</p>`};
 app.addEventListener('input',e=>{const t=e.target.closest('[data-rd]');if(!t)return;const D=rvDraft(),f=t.dataset.rd;
   if(f==='syt')D.sy=t.value.split(',').map(s=>s.trim()).filter(Boolean);else if(f==='luc'||f==='rec')D[f]=t.checked;else if(f==='cl'){D.cl=+t.value;const b=$('#rdcl');if(b)b.textContent=t.value}else D[f]=t.value});
@@ -1516,9 +1520,9 @@ ${retro.length?`<div class="aretro">${retro.map(p=>`<p><b>${p.n} rétrograde</b>
 <li><b>Laisse du temps.</b> Ton Ascendant Cancer avance de côté, comme le crabe : c’est ta façon d’arriver, pas un retard.</li>
 <li><b>Note les signes.</b> Tes synchronicités en disent long sur tes passages de cap : relis-les à chaque changement de saison.</li></ul></div>`;
   return `<div class="dtop"><div><h1>Astrologie</h1><p class="mut" style="margin:0">Poissons · Ascendant Cancer · Lune en Scorpion</p></div></div>
-<div class="grid g2" style="align-items:start;margin-top:12px"><div class="card" style="text-align:center">${wheel(A)}<div class="wleg"><span><i class="n"></i>Ton thème natal</span><span><i class="p"></i>Le ciel aujourd’hui</span></div></div>${today}</div>
-<div class="grid g2" style="align-items:start;margin-top:14px">${long}${lunes}</div>
-<div class="grid g2" style="align-items:start;margin-top:14px">${portrait}${vivre}</div>
+${subnav([['a-theme','Mon thème'],['a-climat','Le climat du moment'],['a-energ','Les grandes énergies'],['a-lunes','Prochaines lunes'],['a-portrait','Mon portrait'],['a-vivre','Bien vivre les changements']])}
+<section id="a-theme" class="card" style="text-align:center">${wheel(A)}<div class="wleg"><span><i class="n"></i>Ton thème natal</span><span><i class="p"></i>Le ciel aujourd’hui</span></div></section>
+<section id="a-climat">${today}</section><section id="a-energ">${long}</section><section id="a-lunes">${lunes}</section><section id="a-portrait">${portrait}</section><section id="a-vivre">${vivre}</section>
 <p class="note">Les positions des planètes sont calculées pour de vrai, à partir ${NAT.none?'d’une date d’exemple : restaure ta sauvegarde complète pour retrouver ton thème':'de ta date, ton heure et ton lieu de naissance'}. Les interprétations, elles, sont symboliques : des pistes de réflexion, à garder ou à laisser selon ce qui résonne en toi.</p>`};
 
 /* ---------- corps anatomique (moitié droite du sujet, symétrisée) ---------- */
@@ -1796,6 +1800,43 @@ const startSeq=k=>{if(k==='express')return circuit('Routine express',['Squats','
     return runPhases('Reiki · '+tot+' min',ph,j=>`position ${j+1} / ${n} · ${RKP[j%RKP.length][1]}`,()=>markP(4))}
   const L={scan:SCAN,doin:DOIN,reiki:REIKI}[k];const ph=L.map(x=>[x[0],x[1]*60,'ho',x[0]+'. '+x[2]]);if(k==='reiki')ph._bell=true;runPhases({scan:'Le scan corporel',doin:'Do-In · routine de 10 minutes',reiki:'Reiki · séance de 10 minutes'}[k],ph,i=>`étape ${i+1} / ${L.length} · ${L[i%L.length][2]}`,()=>markP(k==='doin'?1:k==='reiki'?4:0))};
 
+/* ---------- cases et onglets automatiques (toute page avec un sommaire) ---------- */
+const HUBI={
+ 'g-jour':['Citation et pratiques du jour','<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>'],
+ 'g-bilan':['Les trois questions de Sénèque','<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>'],
+ 'g-chemin':['Les saisons de la vie, guérir, accomplir','<path d="M4 20c4-1 5-5 8-8s6-4 8-8"/><circle cx="20" cy="4" r="1.5"/>'],
+ 'g-sto':['Ce qui dépend de moi, cinq pratiques','<path d="M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10l9-6 9 6z"/>'],
+ 'g-tao':['Suivre le courant, comme l’eau','<circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9"/><circle cx="12" cy="7.5" r=".8"/><circle cx="12" cy="16.5" r=".8"/>'],
+ 'g-cit':['Chercher parmi les citations','<path d="M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6"/>'],
+ 'g-phr':['Les phrases que je garde','<path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h3"/>'],
+ 's-rando':['Calendrier des randos, photos','<path d="M2 20l7-12 4 6 3-4 6 10z"/>'],
+ 's-poids':['Mois par mois, avec la courbe','<path d="M4 18l5-6 4 3 7-9M4 21h16"/>'],
+ 's-livres':['Mes lectures de l’année','<path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z"/>'],
+ 'y-ana':['Nombres, émotions, heures et activités','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+ 'y-res':['Ce que disent les signes qui reviennent','<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'],
+ 'y-jour':['Tous mes signes notés','<path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h3"/>'],
+ 'r-ana':['Symboles, émotions et Lune','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+ 'r-list':['Tous mes rêves notés','<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>'],
+ 'a-theme':['La roue de ton thème et du ciel','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>'],
+ 'a-climat':['L’énergie du moment','<path d="M12 3v3M5 12H2M22 12h-3M6.3 6.3 4.2 4.2M19.8 4.2l-2.1 2.1"/><path d="M7 16a5 5 0 1 1 10 0"/><path d="M3 20h18"/>'],
+ 'a-energ':['Les transits des mois et années','<path d="M3 12h4l3-8 4 16 3-8h4"/>'],
+ 'a-lunes':['Nouvelles et pleines lunes','<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>'],
+ 'a-portrait':['Ton trio d’eau, forces et pièges','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'],
+ 'a-vivre':['Conseils pour les passages','<path d="M12 21c-4-3-8-6-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5-4 8-8 11z"/>']};
+const autoTabs=html=>{if(!html.includes('<nav class="sub">'))return html;
+  const t=document.createElement('template');t.innerHTML=html;const H=UI.hub||(UI.hub={});
+  t.content.querySelectorAll('nav.sub').forEach(nav=>{const it=[...nav.querySelectorAll('[data-go]')].map(a=>[a.dataset.go,a.textContent]).filter(([id])=>t.content.getElementById(id));
+    if(it.length<2)return;const key=it[0][0],tiles=it.every(([id])=>HUBI[id])&&!nav.closest('.bwc');
+    const secs=it.map(([id])=>t.content.getElementById(id));let k=H[key]||'';if(!it.some(x=>x[0]===k))k=tiles?'':it[0][0];
+    const box=document.createElement('div');
+    if(tiles)box.innerHTML=`<div class="bwg ${k?'mini':''}">${it.map(([id,l])=>`<button class="bwt ${id===k?'on':''}" data-hub="${key}|${id===k?'':id}" aria-pressed="${id===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${HUBI[id][1]}</svg><b>${l}</b><span>${HUBI[id][0]}</span></button>`).join('')}</div>${k?'':`<p class="small mut" style="text-align:center;margin:6px 0 0">Touche une case pour l’ouvrir ; glisse vers la droite pour revenir aux cases.</p>`}`;
+    else box.innerHTML=`<nav class="sub tabsub" role="tablist">${it.map(([id,l])=>`<button role="tab" class="${id===k?'on':''}" aria-selected="${id===k}" data-hub="${key}|${id}">${l}</button>`).join('')}</nav>`;
+    const wrap=document.createElement('div');if(k){wrap.id=tiles?'bwc':'';wrap.className=tiles?'bwc hubc':'hubc'}
+    secs.forEach(sc=>{if(sc.id===k)wrap.appendChild(sc);else sc.remove()});
+    const nodes=[...box.childNodes];nav.replaceWith(...nodes);if(k)nodes[nodes.length-1].after(wrap)});
+  const d=document.createElement('div');d.appendChild(t.content);return d.innerHTML};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-hub]');if(!b)return;const [k,v]=b.dataset.hub.split('|');(UI.hub||(UI.hub={}))[k]=v;render(false);
+  const c=app.querySelector('.hubc');if(c&&v&&b.classList.contains('bwt')){const o=$('.bwg.mini .bwt.on'),w=$('.bwg.mini');if(o&&w)w.scrollLeft=o.offsetLeft-(w.clientWidth-o.offsetWidth)/2;c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
 /* ---------- routeur ---------- */
 let cur='';
 const render=(top=true)=>{let h=(location.hash||'').slice(1)||'accueil',html,key=h,sy=scrollY;let m;
@@ -1810,12 +1851,12 @@ const render=(top=true)=>{let h=(location.hash||'').slice(1)||'accueil',html,key
   else if(h==='dates')html=V.dates(2027);
   else if(m=h.match(/^saison-(\w+)$/))html=SAI[m[1]]?V.saison(m[1]):V.calendrier();
   else if(['annee','semaines','couleurs','couverture','sommaire'].includes(h)){key='calendrier';html=V.calendrier()}
-  else if(['poids','livres'].includes(h)){key='suivi';html=V.suivi()}
-  else if(['phrases','chemin'].includes(h)){key='sagesse';html=V.sagesse()}
+  else if(['poids','livres'].includes(h)){key='suivi';(UI.hub||(UI.hub={}))['s-rando']='s-'+h;html=V.suivi()}
+  else if(['phrases','chemin'].includes(h)){key='sagesse';(UI.hub||(UI.hub={}))['g-jour']=h==='phrases'?'g-phr':'g-chemin';html=V.sagesse()}
   else if(['souffle','reiki','sport','corps'].includes(h)){key='doin';UI.bw=h==='corps'?'sport':h;history.replaceState(null,'','#doin');html=V.doin()}
   else if(V[h]&&!['jour','mois','dates','saison'].includes(h))html=V[h]();
   else{key='accueil';html=V.accueil()}
-  app.innerHTML=html;cur=key;drawTabs(key);{const o=$('.bwg.mini .bwt.on'),w=$('.bwg.mini');if(o&&w)w.scrollLeft=o.offsetLeft-(w.clientWidth-o.offsetWidth)/2}
+  app.innerHTML=autoTabs(html);cur=key;drawTabs(key);{const o=$('.bwg.mini .bwt.on'),w=$('.bwg.mini');if(o&&w)w.scrollLeft=o.offsetLeft-(w.clientWidth-o.offsetWidth)/2}
   if($('#chart')){ro.disconnect();ro.observe($('#chart'))}
   document.title=(key==='accueil'?'':(TABS.find(t=>t[0]===tabOf(key))||['',''])[1]+' · ')+'SolitaryWolf';
   if(top)scrollTo(0,0);else scrollTo(0,sy);};
@@ -1827,6 +1868,7 @@ document.addEventListener('keydown',e=>{if(editing()||pl.classList.contains('on'
  const hScroll=el=>{for(let n=el;n&&n!==app;n=n.parentElement){const cs=getComputedStyle(n);if(/(auto|scroll)/.test(cs.overflowX)&&n.scrollWidth>n.clientWidth+2)return true}return false};
  app.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&!!cur&&cur!=='accueil'&&!pl.classList.contains('on')&&!lb.classList.contains('on')&&!e.target.closest('input,textarea,select,.del,.scroll,.pills,.rythm,table,svg.el,.bwg.mini,.jquick,.jmom,.drops,.hums,.csub,.sub,.bxg,.hk')&&!hScroll(e.target);sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
  app.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-st>800)return;
+  {const hb=app.querySelector('.bwg.mini .bwt.on[data-hub]');if(hb&&dx>0){UI.hub[hb.dataset.hub.split('|')[0]]='';app.classList.remove('sl','sr');void app.offsetWidth;app.classList.add('sr');render(true);return}}
   if(cur==='doin'&&UI.bw&&dx>0){UI.bw='';app.classList.remove('sl','sr');void app.offsetWidth;app.classList.add('sr');render(true);return}
   const m=location.hash.match(/^#jour-(\d{4})-(\d{2})-(\d{2})$/);let to;
   if(m){const d=new Date(+m[1],+m[2]-1,+m[3]+(dx<0?1:-1));to='jour-'+iso(d.getFullYear(),d.getMonth(),d.getDate())}
